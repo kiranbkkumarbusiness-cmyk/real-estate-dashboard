@@ -18,8 +18,16 @@ export async function fetchProperties(): Promise<Property[]> {
     return data.map((row: any, i: number) => {
       let unitsParsed = undefined;
       try {
-        const inventoryStr = row.inventory || row.Inventory || row.units || row.Units;
-        if (inventoryStr) {
+        const inventoryRaw = row.inventory || row.Inventory || row.units || row.Units;
+        if (inventoryRaw) {
+          let inventoryStr = String(inventoryRaw).trim();
+          
+          // Clean up Google sheets escaped JSON if present ("[{""type"":...}]")
+          if (inventoryStr.startsWith('"') && inventoryStr.endsWith('"')) {
+            inventoryStr = inventoryStr.slice(1, -1);
+          }
+          inventoryStr = inventoryStr.replace(/""/g, '"');
+
           // Attempt standard JSON parse, or fallback for relaxed text format if needed
           try {
             unitsParsed = JSON.parse(inventoryStr);
