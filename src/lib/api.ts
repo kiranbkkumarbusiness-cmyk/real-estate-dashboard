@@ -25,7 +25,9 @@ export async function fetchProperties(): Promise<Property[]> {
             unitsParsed = JSON.parse(inventoryStr);
           } catch(e) {
             // Very relaxed parse if they forgot quotes on keys like { type: "30x40" }
-            const relaxed = inventoryStr.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?:/g, '"$2":'); 
+            let relaxed = inventoryStr.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?:/g, '"$2":'); 
+            // Also remove trailing commas
+            relaxed = relaxed.replace(/,\s*([\]}])/g, '$1');
             unitsParsed = JSON.parse(relaxed);
           }
         }
